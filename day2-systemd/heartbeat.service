@@ -1,0 +1,11 @@
+[Unit]
+Description=Heartbeat demo
+After=network.target
+
+[Service]
+User=deploy
+ExecStart=/srv/app/heartbeat.sh
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
