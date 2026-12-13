@@ -29,3 +29,15 @@
 - Diagnosis order: journalctl -u -> does the file exist -> has +x -> shebang correct
 - Restart loop hit the start limit ("repeated too quickly"); fixed with `reset-failed`
 - A restart only reveals a broken config; the break happens when the file or path changes
+
+## Day 3: networking and DNS
+- Layers: IP/route -> DNS -> firewall -> port -> app. Test from near to far
+- ip a / ip r: eth0 10.97.0.79/24, default via 10.97.0.1 (DHCP); same-subnet traffic goes direct
+- ping gateway -> ping 8.8.8.8 -> ping name: isolates local network vs internet vs DNS
+- dig: NXDOMAIN = server answered, name doesn't exist; "no servers could be reached" = DNS server not answering
+- dig @8.8.8.8 bypasses the local resolver; getent hosts shows what the system really uses
+- Correction: dig returned the /etc/hosts entry too, because it queried the local systemd-resolved stub
+- Python http.server on 8080: timeout while UFW blocked it, 200 after `ufw allow`, refused after the server was killed
+- Timeout = packets dropped (firewall/routing); refused = host reachable but nothing listening
+- `ss -tlnp` shows listeners, but UFW can still block a port that is listening
+- netcheck.sh runs the diagnosis in order
