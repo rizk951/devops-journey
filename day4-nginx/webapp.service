@@ -1,0 +1,13 @@
+[Unit]
+Description=Demo web app
+After=network.target
+
+[Service]
+User=appsvc
+ExecStart=/usr/bin/python3 /opt/webapp/app.py
+Restart=always
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

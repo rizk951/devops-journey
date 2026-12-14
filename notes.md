@@ -41,3 +41,10 @@
 - Timeout = packets dropped (firewall/routing); refused = host reachable but nothing listening
 - `ss -tlnp` shows listeners, but UFW can still block a port that is listening
 - netcheck.sh runs the diagnosis in order
+## Day 4: Nginx reverse proxy
+- App listens on 127.0.0.1:8080 only; Nginx exposes :80
+- Dedicated system user `appsvc` (nologin, no sudo); NoNewPrivileges + PrivateTmp
+- `nginx -t` before `reload` (reload keeps connections, restart drops them)
+- 502 Bad Gateway = Nginx is fine, the upstream is down (error.log: connect() failed 111)
+- Localhost-bound app: "refused" from outside with ufw open, "timeout" once ufw blocks the port
+- Firewall cleanup: duplicate rules (80 and 80/tcp); keep protocol explicit
