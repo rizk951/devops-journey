@@ -48,3 +48,10 @@
 - 502 Bad Gateway = Nginx is fine, the upstream is down (error.log: connect() failed 111)
 - Localhost-bound app: "refused" from outside with ufw open, "timeout" once ufw blocks the port
 - Firewall cleanup: duplicate rules (80 and 80/tcp); keep protocol explicit
+## Day 5: disks, LVM and TLS
+- lsblk, df -h, df -i, findmnt: root is ext4 on sda1, 13% used
+- Find what ate the space: du -xhd1 / then go down; /var was the biggest
+- LVM: PV -> VG -> LV; lvextend -r grows LV and filesystem together, online
+- Always check `findmnt` before writing: files written to an unmounted dir land on the root fs
+- Self-signed cert with subjectAltName; curl fails without -k or --cacert
+- nginx -t caught a wrong key path before reload; 80 redirects (301) to 443
