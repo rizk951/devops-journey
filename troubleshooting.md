@@ -1,3 +1,4 @@
+
 ## Break 1: wrong permissions on app.py
 - Symptom: webapp failed; http://localhost redirected (301), HTTPS returned 502
 - Diagnosis: systemctl status -> journalctl -u webapp -n 30 -> "can't open file ... Errno 13 Permission denied"
@@ -32,8 +33,9 @@
 - **Root Cause:** UFW firewall blocks incoming HTTPS traffic on port 443.
 - **Simulation:** Added a deny rule using `sudo ufw insert 1 deny 443/tcp`.
 - **Fix:** Removed the deny rule using `sudo ufw delete deny 443/tcp`.
-- **Verification:** Confirm that UFW allows `443/tcp`, then test HTTPS access again from the host:
-  `curl -k -m 5 https://10.97.0.79`
+- **Verification:** `sudo ufw status numbered` confirmed ALLOW IN on 443/tcp.
+- From the host, `curl -k -m 5 -I https://10.97.0.79` reached Nginx and returned `501 Unsupported method ('HEAD')`.
+- This confirms HTTPS connectivity. The 501 response indicates that the application does not support HEAD; it is not a firewall failure.
 - **Lesson:** A service can be running and listening on a port while the firewall still blocks external connections.
 ## Break 5: Inode Exhaustion
 
