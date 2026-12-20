@@ -72,3 +72,5 @@
 - depends_on with condition: service_healthy gives db -> webapp -> nginx startup order
 - nginx healthcheck failed with localhost (IPv6 ::1 tried first); fixed by using 127.0.0.1
 - Lesson: read the health log before guessing the cause
+- Broke upstream name to wrongname: nginx exited (1), log "host not found in upstream"; config errors stop startup
+- Stopped webapp: nginx returned 502, log showed connect() failed (113 Host is unreachable); nginx healthcheck went unhealthy, then healthy again after webapp restarted
