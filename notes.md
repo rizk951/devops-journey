@@ -55,3 +55,20 @@
 - Always check `findmnt` before writing: files written to an unmounted dir land on the root fs
 - Self-signed cert with subjectAltName; curl fails without -k or --cacert
 - nginx -t caught a wrong key path before reload; 80 redirects (301) to 443
+## Day 6: troubleshooting (5 breaks)
+- Break 1, wrong permissions on app.py: systemctl showed status=2; the real cause was in the app's own log line, `Permission denied (Errno 13)`. Fix: chmod 644. Verified as the service user with `sudo -u appsvc cat`.
+- Break 2, port in use: systemctl showed status=1; the log had `OSError: [Errno 98] Address already in use`. `ss -tlnp` showed the owner PID. Fix: stop the other process, reset-failed, restart.
+- Break 2 detail: 127.0.0.0:8080 did not conflict with 127.0.0.1:8080. A conflict needs the same address and port.
+- Break 3, bad /etc/hosts entry: getent returned the fake IP, dig @8.8.8.8 returned the real one. Local resolution was the problem. Fix: remove the line.
+- Break 4, HTTPS blocked by ufw (simulated): curl to 443 timed out while ss showed nginx on 0.0.0.0:443. Listening does not mean reachable. Fix: remove the deny rule and confirm ALLOW IN with ufw status numbered.
+- Break 4 detail: from the host, curl -I returned 501 for HEAD. The app only defines do_GET, so the connection reached the app; the 501 is the app's answer, not a firewall failure.
+- Break 5, inode exhaustion (tmpfs, 50 inodes, simulated): df -h showed free space, df -i showed 100%. Removing 10 files dropped inodes to 80%; creating 10 new files brought them back to 100%. Cleanup: unmount and rmdir.
+- Lesson: a full disk and a full inode table look different. df -h shows space, df -i shows inodes.
+## Day 7: Docker Compose
+- Compose stack: webapp (expose only), nginx (ports 8081:80), db (postgres with volume)
+- expose vs ports: expose is for other containers only; ports publishes to the host
+- Service names as hostnames: nginx proxies to http://webapp:8080 over the compose network
+- Volume dbdata: down keeps data, down -v deletes it
+- depends_on with condition: service_healthy gives db -> webapp -> nginx startup order
+- nginx healthcheck failed with localhost (IPv6 ::1 tried first); fixed by using 127.0.0.1
+- Lesson: read the health log before guessing the cause
