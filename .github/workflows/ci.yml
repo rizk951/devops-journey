@@ -35,14 +35,14 @@ jobs:
 
       - name: Test the built image
         run: |
-          docker run -d --name t -p 8090:8080 $IMAGE:${{ github.sha }}
+          docker run -d --name webapp-test -p 8090:8080 $IMAGE:${{ github.sha }}
           for i in $(seq 1 10); do
             curl -fsS http://localhost:8090 && break
             sleep 2
           done
           curl -fsS http://localhost:8090 | grep -q '"path": "/"'
-          docker logs t
-          docker rm -f t
+          docker logs webapp-test
+          docker rm -f webapp-test
 
       - name: Log in to GHCR
         if: github.ref == 'refs/heads/main'
