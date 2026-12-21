@@ -1,0 +1,53 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "day7-docker/**"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: day7-docker/Dockerfile
+          failure-threshold: warning
+
+  build-test-push:
+    needs: lint
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/rizk951/webapp
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image once
+        run: docker build -t $IMAGE:${{ github.sha }} day7-docker
+
+      - name: Test the built image
+        run: |
+          docker run -d --name t -p 8090:8080 $IMAGE:${{ github.sha }}
+          for i in $(seq 1 10); do
+            curl -fsS http://localhost:8090 && break
+            sleep 2
+          done
+          curl -fsS http://localhost:8090 | grep -q '"path": "/"'
+          docker logs t
+          docker rm -f t
+
+      - name: Log in to GHCR
+        if: github.ref == 'refs/heads/main'
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Push image
+        if: github.ref == 'refs/heads/main'
+        run: docker push $IMAGE:${{ github.sha }}
