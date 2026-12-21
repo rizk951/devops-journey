@@ -1,0 +1,32 @@
+name: day7-compose
+
+on:
+  push:
+    paths:
+      - "day7-docker/**"
+      - ".github/workflows/day7-compose.yml"
+
+jobs:
+  stack:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: day7-docker
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Start stack
+        env:
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+        run: docker compose up -d --wait
+
+      - name: Check app through nginx
+        run: curl -fsS http://localhost:8081
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop stack
+        if: always()
+        run: docker compose down -v
