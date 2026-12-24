@@ -74,3 +74,8 @@
 - Lesson: read the health log before guessing the cause
 - Broke upstream name to wrongname: nginx exited (1), log "host not found in upstream"; config errors stop startup
 - Stopped webapp: nginx returned 502, log showed connect() failed (113 Host is unreachable); nginx healthcheck went unhealthy, then healthy again after webapp restarted
+## Day 8: GitHub Actions
+- day7-compose.yml: runs docker compose up --wait on a clean runner; password comes from a GitHub Secret; cleanup with down -v
+- ci.yml: hadolint lint, build tagged with the commit sha, test the built image with a retry loop, push to GHCR only from main
+- Broke it: "Invalid container name" came from a stray character in the YAML; cat -A showed it
+- Lesson: build once, test that same image, push that same image
