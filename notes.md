@@ -79,3 +79,12 @@
 - ci.yml: hadolint lint, build tagged with the commit sha, test the built image with a retry loop, push to GHCR only from main
 - Broke it: "Invalid container name" came from a stray character in the YAML; cat -A showed it
 - Lesson: build once, test that same image, push that same image
+
+## Day 9: Terraform on Azure
+- Flow: init -> plan -> apply -> destroy. plan previews, apply executes and updates the state
+- Created a resource group with the azurerm provider
+- az login with a device code from the VM was blocked by security defaults (AADSTS530035)
+- State records what Terraform manages; tfstate and .terraform/ are in .gitignore
+- Drift: a tag added in the portal showed up in plan as `"owner" = "rizk" -> null`; fixed by adding it to the code
+- Variables make the same code reusable (location, env); outputs return values such as the resource group name
+- destroy removed the resource group and apply recreated it from the same code
